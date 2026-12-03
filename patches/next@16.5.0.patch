@@ -1,5 +1,5 @@
 diff --git a/dist/esm/lib/verify-typescript-setup.js b/dist/esm/lib/verify-typescript-setup.js
-index 197ea95fdab0d00beb32afcc34f98fe0c9f8e49d..b866090f161faad1f051b47ddcae38cd32629ddd 100644
+index 781f571d66f170a0f31b80034acc9bfda38c3639..8494e0d33c9e9eeb8824edfd68db7800b7b8f095 100644
 --- a/dist/esm/lib/verify-typescript-setup.js
 +++ b/dist/esm/lib/verify-typescript-setup.js
 @@ -12,7 +12,7 @@ import { isCI } from '../server/ci-info';
@@ -21,7 +21,7 @@ index 197ea95fdab0d00beb32afcc34f98fe0c9f8e49d..b866090f161faad1f051b47ddcae38cd
                  if (debugBuildPaths) {
                      log.warn('`experimental.useTypeScriptCli` checks the complete TypeScript project; `--debug-build-paths` does not limit type checking.');
 diff --git a/dist/lib/verify-typescript-setup.js b/dist/lib/verify-typescript-setup.js
-index e43b8c2c22b3c3c904a9873e5c92ba8db80d5e33..990e24382ce16cfbcbf26a9f2b664ce886f7744f 100644
+index 2bd8acd537296d7d71e28ad3f3150892ed54913a..b74dc46d575a0bb75f5eb5c3e659898fc3db1a05 100644
 --- a/dist/lib/verify-typescript-setup.js
 +++ b/dist/lib/verify-typescript-setup.js
 @@ -80,7 +80,7 @@ function _interop_require_wildcard(obj, nodeInterop) {

@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup pnpm
-        # 不显式指定 version：让 action-setup 从 package.json 的 packageManager 字段读取（pnpm@11.15.0）。
+        # 不显式指定 version：让 action-setup 从 package.json 的 packageManager 字段读取（pnpm@12.26.0）。
         # 重复指定会触发 ERR_PNPM_BAD_PM_VERSION。
         uses: pnpm/action-setup@v4
 

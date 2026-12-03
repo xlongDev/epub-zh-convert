@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup pnpm
-        # 不显式指定 version：从 package.json 的 packageManager 字段读取（pnpm@11.15.0），
+        # 不显式指定 version：从 package.json 的 packageManager 字段读取（pnpm@12.26.0），
         # 与本地 / Vercel 构建保持一致，避免 lockfile 版本漂移。
         uses: pnpm/action-setup@v4
 

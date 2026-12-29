@@ -52,7 +52,7 @@ export default function Header() {
     >
       {/* 标题区域 - 字符级动画效果（h1 提供页面主标题语义，字符拆分仅作视觉动画） */}
       <motion.h1
-        className="text-3xl font-bold text-gray-800 dark:text-gray-100"
+        className="text-[1.875rem] font-semibold tracking-[-0.03em] leading-tight text-gray-800 dark:text-gray-100"
         initial="hidden"
         animate="visible"
         whileHover="hover" // 悬停时触发动画

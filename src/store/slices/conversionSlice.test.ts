@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi, type Mock } from "vitest";
 import { createConversionSlice, _engineRefs } from "./conversionSlice";
 import type { AppState, ConvertedFile } from "../types";
+import type { ConversionDirection } from "@/types";
 
 // 拦截主线程降级路径的动态 import（node 环境无 Worker，必然走此路径）
 vi.mock("@/utils/zipUtils", () => ({
@@ -11,7 +12,7 @@ import { convertEpub } from "@/utils/zipUtils";
 
 interface TestState extends Partial<AppState> {
   files: File[];
-  direction: "s2t" | "t2s";
+  direction: ConversionDirection;
   convertedFiles: ConvertedFile[];
   failedFiles: Array<{ name: string; message: string }>;
   isConversionFailedOrCancelled: boolean;

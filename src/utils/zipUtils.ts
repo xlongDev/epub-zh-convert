@@ -47,7 +47,7 @@ const decodeText = (bytes: Uint8Array): string => {
 /**
  * 转换 EPUB（纯函数核心，不依赖浏览器 File/FileReader）
  * @param data - EPUB 文件的二进制内容
- * @param direction - 转换方向 ('t2s' 或 's2t')
+ * @param direction - 转换模式（t2s / s2t / s2tw / s2hk / s2twp）
  * @param onProgress - 进度回调，入参为 0-100 的整数
  * @param isCancelled - 取消判定，返回 true 时中止并抛出 AbortError
  * @returns 转换后的 ArrayBuffer（由调用方决定包 Blob 或 transfer 给 Worker）
@@ -137,7 +137,7 @@ export const convertEpubBuffer = async (
  * @param file - 用户上传的 EPUB 文件
  * @param setProgress - 更新进度的回调函数
  * @param signal - 取消信号
- * @param direction - 转换方向 ('t2s' 或 's2t')
+ * @param direction - 转换模式（t2s / s2t / s2tw / s2hk / s2twp）
  * @returns 转换后的 Blob 与文件名
  */
 export const convertEpub = async (
@@ -161,7 +161,7 @@ export const convertEpub = async (
 /**
  * 转换 OPF 文件中的元数据
  * @param opfContent - OPF 文件内容
- * @param direction - 转换方向 ('t2s' 或 's2t')
+ * @param direction - 转换模式（t2s / s2t / s2tw / s2hk / s2twp）
  * @returns 转换后的 OPF 文件内容
  */
 const convertOpfMetadata = (opfContent: string, direction: ConversionDirection): string => {

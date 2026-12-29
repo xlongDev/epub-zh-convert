@@ -12,6 +12,10 @@
   --radius-card: 1rem;
   --color-brand: #3b82f6;
   --color-brand-dark: #60a5fa;
+  /* 拉丁字体排在中文前：EPUB / .epub / 数字走 SF Pro，汉字回退苹方 */
+  --font-sans:
+    "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
 }
 
 /* ──────────── 暗色液态玻璃令牌（Web 近似，非 Apple 官方材质） ──────────── */
@@ -23,6 +27,13 @@
   --glass-edge-inner: rgba(255, 255, 255, 0.12);
   --glass-sheen: rgba(255, 255, 255, 0.5);
   --glass-shadow: 0 12px 40px -12px rgba(15, 23, 42, 0.18);
+  /* 浅色激活玻璃：半透明渐变折射背景，而非实白 */
+  --glass-active-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.82),
+    rgba(255, 255, 255, 0.56) 55%,
+    rgba(224, 242, 254, 0.68)
+  );
 }
 .dark {
   --glass-blur: 28px;
@@ -129,11 +140,14 @@
     inset 0 -1px 0 rgba(2, 6, 23, 0.35);
 }
 .glass-segment-thumb {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: var(--glass-active-bg);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 6px 16px -6px rgba(15, 23, 42, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 8px 22px -8px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
 }
 .dark .glass-segment-thumb {
   background: linear-gradient(135deg, rgba(203, 213, 225, 0.26), rgba(148, 163, 184, 0.1));
@@ -143,6 +157,171 @@
   box-shadow:
     0 10px 26px -10px rgba(2, 6, 23, 0.9),
     inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* 方向滑块：地区微标 + 悬浮/常驻下拉箭头（仅简体转繁体） */
+.direction-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.direction-caret {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.34;
+  transition: opacity 0.2s ease;
+}
+.direction-btn:hover .direction-caret,
+.direction-caret[aria-expanded="true"] {
+  opacity: 0.9;
+}
+.direction-caret svg {
+  transition: transform 0.2s ease;
+}
+.direction-caret[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.direction-caret:focus-visible {
+  opacity: 1;
+  outline: 2px solid rgba(96, 165, 250, 0.85);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.direction-caret-dot {
+  position: absolute;
+  top: -1px;
+  right: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #3b82f6;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.direction-caret[data-custom="true"] .direction-caret-dot {
+  opacity: 1;
+}
+.direction-variant-tag {
+  font-size: 0.6875rem;
+  line-height: 1;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  white-space: nowrap;
+}
+.dark .direction-variant-tag {
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(147, 197, 253, 0.24);
+}
+@media (hover: none) {
+  .direction-caret {
+    opacity: 0.5;
+  }
+}
+
+/* 竖排地区菜单：与主滑块同材质的厚重玻璃层 */
+.glass-popover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.84),
+    rgba(255, 255, 255, 0.62) 52%,
+    rgba(255, 255, 255, 0.76)
+  );
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 24px 56px -16px rgba(15, 23, 42, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+}
+.glass-popover::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  border: 1px solid var(--glass-edge-inner);
+  pointer-events: none;
+}
+.dark .glass-popover {
+  background: linear-gradient(
+    135deg,
+    rgba(71, 85, 105, 0.68),
+    rgba(15, 23, 42, 0.86) 55%,
+    rgba(30, 58, 138, 0.32)
+  );
+  border-color: rgba(226, 232, 240, 0.2);
+  box-shadow:
+    0 28px 64px -18px rgba(2, 6, 23, 0.9),
+    inset 0 1px 0 var(--glass-sheen),
+    inset 0 -1px 0 rgba(2, 6, 23, 0.5);
+}
+.glass-popover-title {
+  padding: 4px 9px 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+.dark .glass-popover-title {
+  color: #94a3b8;
+}
+.glass-popover-item {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: #4b5563;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+.dark .glass-popover-item {
+  color: #cbd5e1;
+}
+.glass-popover-item:hover {
+  background: rgba(255, 255, 255, 0.32);
+  color: #1f2937;
+}
+.dark .glass-popover-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+.glass-popover-item:focus-visible {
+  outline: 2px solid rgba(96, 165, 250, 0.85);
+  outline-offset: 1px;
+}
+.glass-popover-item-active {
+  background: var(--glass-active-bg);
+  border-color: rgba(255, 255, 255, 0.86);
+  color: #2563eb;
+  font-weight: 600;
+  box-shadow:
+    0 6px 16px -8px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.dark .glass-popover-item-active {
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.28), rgba(99, 102, 241, 0.18));
+  border-color: rgba(147, 197, 253, 0.32);
+  color: #bfdbfe;
 }
 
 /* 主卡片：外壳 + 折射层 + 焦散高光，替代原先被 mask 截断的灰层 */
@@ -722,6 +901,9 @@ html {
   margin: 0;
   padding: 0;
   background-color: #faf9f6; /* 默认背景色 */
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
 .dark body,
@@ -778,6 +960,7 @@ html {
   .dark .glass-card-surface,
   .dark .glass-segment,
   .dark .glass-segment-thumb,
+  .dark .glass-popover,
   .dark .glass-dropzone,
   .dark .glass-icon-orb,
   .dark .glass-icon-btn {
@@ -787,6 +970,12 @@ html {
   }
   .dark .liquid-ambient {
     display: none;
+  }
+  .glass-segment-thumb,
+  .glass-popover-item-active {
+    background: #f8fafc;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

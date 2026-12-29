@@ -3,16 +3,43 @@ import { getFaviconHrefs } from "@/utils/favicon";
 import { getAppleAppTitle, getManifestHref } from "@/utils/pwa";
 
 export default function Document() {
-  // SSR 首帧用深色版（与 next-themes 挂载前的默认一致）；客户端由 FaviconThemeSync 按实际主题改写
-  const favicon = getFaviconHrefs("dark");
+  // SSR 首帧按系统偏好同时提供深浅两版；客户端由 FaviconThemeSync 按实际主题重建
+  const darkFavicon = getFaviconHrefs("dark");
+  const lightFavicon = getFaviconHrefs("light");
 
   return (
     <Html lang="zh-CN" suppressHydrationWarning>
       <Head>
         <meta charSet="UTF-8" />
-        <link id="favicon-ico" rel="icon" href={favicon.ico} sizes="any" />
-        <link id="favicon-svg" rel="icon" type="image/svg+xml" href={favicon.svg} />
-        <link id="apple-touch-icon" rel="apple-touch-icon" href={favicon.apple} />
+        <link
+          id="favicon-ico"
+          rel="icon"
+          href={darkFavicon.ico}
+          sizes="any"
+          media="(prefers-color-scheme: dark)"
+        />
+        <link
+          id="favicon-ico-light"
+          rel="icon"
+          href={lightFavicon.ico}
+          sizes="any"
+          media="(prefers-color-scheme: light)"
+        />
+        <link
+          id="favicon-svg"
+          rel="icon"
+          type="image/svg+xml"
+          href={darkFavicon.svg}
+          media="(prefers-color-scheme: dark)"
+        />
+        <link
+          id="favicon-svg-light"
+          rel="icon"
+          type="image/svg+xml"
+          href={lightFavicon.svg}
+          media="(prefers-color-scheme: light)"
+        />
+        <link id="apple-touch-icon" rel="apple-touch-icon" href={darkFavicon.apple} />
         {/* SSR 首帧按中文输出，客户端 PwaLanguageSync 按设备语言纠正（安装时名称取当时快照） */}
         <link id="pwa-manifest" rel="manifest" href={getManifestHref("zh")} />
         <meta

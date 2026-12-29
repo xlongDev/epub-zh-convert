@@ -55,7 +55,7 @@ yarn install
 
    然後開啟終端機印出的本地地址（預設 http://localhost:3000）。
 
-2. **選擇方向** —— 使用選擇器切換「繁 → 簡」（`t2s`）或「簡 → 繁」（`s2t`）。
+2. **選擇方向** —— 使用選擇器切換「繁 → 簡」（`t2s`）或「簡 → 繁」；後者點 `⌄` 可選通用（`s2t`）、臺灣（`s2tw`）、香港（`s2hk`）或臺灣習慣用語（`s2twp`）。
 
 3. **新增 EPUB 文件** —— 將 EPUB 文件拖入上傳區域，或點擊選擇。可一次新增多個文件批次轉換。
 
@@ -71,7 +71,7 @@ yarn install
 
 多數行為由介面控制，但以下幾個位置便於在程式碼中自訂：
 
-- **轉換方向** —— `t2s`（繁 → 簡）與 `s2t`（簡 → 繁）定義在 [`src/utils/opencc.ts`](src/utils/opencc.ts)，目前方向由介面上的 `DirectionSelector` 選擇。
+- **轉換模式** —— `t2s`（繁 → 簡）與 `s2t` / `s2tw` / `s2hk` / `s2twp`（簡 → 繁的 4 種地區 / 用語）定義在 [`src/utils/opencc.ts`](src/utils/opencc.ts)，目前模式由介面上的 `DirectionSelector` 選擇。
 - **背景漸變方案** —— 編輯 [`src/config/backgroundSchemes.ts`](src/config/backgroundSchemes.ts)。每個條目是一對 `{ light, dark }` 的 Tailwind 漸變類名字串，每次會話隨機選取（存入 `sessionStorage`）。向陣列追加物件即可新增方案。
 - **主題** —— 由 `next-themes` 驅動。`ThemeToggle` 元件可切換淺色 / 深色，並自動偵測系統偏好；手動選擇會存入 `sessionStorage` 的 `theme` 鍵。
 - **轉換引擎** —— 核心純函式 [`convertEpubBuffer(arrayBuffer, direction, onProgress, isCancelled)`](src/utils/zipUtils.ts) 刻意不依賴瀏覽器 `File` / `FileReader` API，因此可在 Web Worker（[`src/workers/convert.worker.ts`](src/workers/convert.worker.ts)）中執行。若 Worker 建立失敗，會自動降級回主執行緒。它直接回傳轉換後的 `ArrayBuffer`，便於零拷貝回傳主執行緒。

@@ -1,7 +1,7 @@
 // 全局共享类型定义
 
-/** 转换方向：繁体转简体 / 简体转繁体 */
-export type ConversionDirection = "t2s" | "s2t";
+/** 转换模式：繁转简固定 t2s；简转繁支持通用 / 台湾 / 香港 / 台湾习惯用语 */
+export type ConversionDirection = "t2s" | "s2t" | "s2tw" | "s2hk" | "s2twp";
 
 /** 单个已转换完成的文件 */
 export interface ConvertedFile {

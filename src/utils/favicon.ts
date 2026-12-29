@@ -62,13 +62,27 @@ const LINK_IDS = {
   apple: "apple-touch-icon",
 } as const;
 
-/** 客户端按当前主题改写 <head> 中三条图标 link 的 href。 */
+/**
+ * 客户端按当前主题重建 <head> 图标 link。
+ * 仅修改已有 link 的 href 时 Chromium 不会刷新标签页图标（会沿用首次加载的缓存），
+ * 因此先移除旧 link 再插入，并带主题查询参数确保重新请求。
+ */
 export function applyFavicon(theme: string | undefined): void {
-  const hrefs = getFaviconHrefs(theme);
-  const ico = document.getElementById(LINK_IDS.ico) as HTMLLinkElement | null;
-  const svg = document.getElementById(LINK_IDS.svg) as HTMLLinkElement | null;
-  const apple = document.getElementById(LINK_IDS.apple) as HTMLLinkElement | null;
-  if (ico) ico.href = hrefs.ico;
-  if (svg) svg.href = hrefs.svg;
-  if (apple) apple.href = hrefs.apple;
+  const variant: ThemeVariant = theme === "light" ? "light" : "dark";
+  const hrefs = getFaviconHrefs(variant);
+  document.head
+    .querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .forEach((link) => link.remove());
+
+  const add = (id: string, rel: string, href: string, extra?: Record<string, string>) => {
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = rel;
+    for (const [key, value] of Object.entries(extra ?? {})) link.setAttribute(key, value);
+    link.href = `${href}?theme=${variant}`;
+    document.head.appendChild(link);
+  };
+  add(LINK_IDS.ico, "icon", hrefs.ico, { sizes: "any" });
+  add(LINK_IDS.svg, "icon", hrefs.svg, { type: "image/svg+xml" });
+  add(LINK_IDS.apple, "apple-touch-icon", hrefs.apple);
 }

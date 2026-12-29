@@ -82,7 +82,7 @@ const FileUploader = React.memo(
               <UploadIcon className="w-8 h-8 text-blue-500 dark:text-blue-300" />
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+              <p className="text-sm font-normal tracking-[0.01em] text-gray-700 dark:text-gray-200">
                 <span className="text-blue-600 dark:text-blue-400 font-semibold">点击上传</span>{" "}
                 或拖放文件到此处
               </p>
@@ -90,7 +90,7 @@ const FileUploader = React.memo(
                 <AnimatePresence mode="wait">
                   <motion.p
                     key={hintText}
-                    className="text-xs text-gray-500 dark:text-gray-400 absolute inset-0"
+                    className="text-xs tracking-[0.015em] text-gray-500 dark:text-gray-400 absolute inset-0"
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -5 }}

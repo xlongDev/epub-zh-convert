@@ -55,7 +55,7 @@ yarn install
 
    Then open the printed local URL (default http://localhost:3000).
 
-2. **Choose a direction** — use the selector to pick Traditional → Simplified (`t2s`) or Simplified → Traditional (`s2t`).
+2. **Choose a direction** — use the selector to pick Traditional → Simplified (`t2s`) or Simplified → Traditional (`s2t`). The latter has a caret menu for regional presets: General (`s2t`), Taiwan (`s2tw`), Hong Kong (`s2hk`), and Taiwanese phrasing (`s2twp`).
 
 3. **Add EPUB files** — drag EPUB files into the upload area, or click to select them. You may add multiple files for batch conversion.
 
@@ -71,7 +71,7 @@ yarn install
 
 Most behavior is driven by the UI, but a few areas are easy to customize in code:
 
-- **Conversion direction** — `t2s` (Traditional → Simplified) and `s2t` (Simplified → Traditional) are defined in [`src/utils/opencc.ts`](src/utils/opencc.ts). The active direction is chosen via the on-screen `DirectionSelector`.
+- **Conversion direction** — `t2s` (Traditional → Simplified) and `s2t` / `s2tw` / `s2hk` / `s2twp` (Simplified → Traditional regional presets) are defined in [`src/utils/opencc.ts`](src/utils/opencc.ts). The active mode is chosen via the on-screen `DirectionSelector`.
 - **Background gradient schemes** — edit [`src/config/backgroundSchemes.ts`](src/config/backgroundSchemes.ts). Each entry is a `{ light, dark }` pair of Tailwind gradient class strings. A scheme is picked at random per session (persisted in `sessionStorage`). Append a new object to the array to add your own.
 - **Theme** — powered by `next-themes`. The `ThemeToggle` component lets users switch between light / dark, and the system preference is auto-detected. A manual choice is stored in `sessionStorage` under the `theme` key.
 - **Conversion engine** — the core pure function [`convertEpubBuffer(arrayBuffer, direction, onProgress, isCancelled)`](src/utils/zipUtils.ts) performs the work and is intentionally free of browser `File` / `FileReader` APIs, so it can run inside the Web Worker ([`src/workers/convert.worker.ts`](src/workers/convert.worker.ts)). If Worker creation fails, the app transparently falls back to the main thread. It returns the converted file as an `ArrayBuffer` for efficient, zero-copy transfer back to the main thread.

@@ -21,15 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Setup pnpm
         # 不显式指定 version：从 package.json 的 packageManager 字段读取（pnpm@12.31.0），
         # 与本地 / Vercel 构建保持一致，避免 lockfile 版本漂移。
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -38,7 +38,7 @@ jobs:
         id: pages
         # static_site_generator: next 会自动注入 NEXT_PUBLIC_BASE_PATH（如 /epub-zh-convert）
         # 供 next.config 开启静态导出并加 basePath 前缀。
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6.0.0
         with:
           static_site_generator: next
 
@@ -57,7 +57,7 @@ jobs:
         run: pnpm build
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           # 静态导出产物位于仓库根目录的 out/（已按 basePath 平铺）
           path: out
@@ -71,4 +71,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1

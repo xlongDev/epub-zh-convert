@@ -1,6 +1,7 @@
 {
   "name": "epub-zh-convert",
   "version": "1.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {

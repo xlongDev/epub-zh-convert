@@ -1,111 +1,170 @@
 [简体中文](README_zh.md) · [English](README.md) · 繁體中文
 
-# EPUB 繁簡轉換工具
+# EPUB 繁簡轉換器
 
-一個基於 React 和 Next.js 的網頁工具，可將 EPUB 文件中的中文在繁體與簡體之間互轉。它提供友善的介面，支援拖曳上傳、批次轉換、即時進度與單獨 / 批次下載。**所有轉換都在你的瀏覽器本地完成，文件不會上傳到任何伺服器。**
+以 Next.js 16、React 19 與 TypeScript 7 建置的瀏覽器端 EPUB 繁簡互轉工具。**所有轉換皆在你的瀏覽器本機完成，書籍檔案不會上傳至任何伺服器。**
 
-## 簡介
+![CI](https://github.com/xlongDev/epub-zh-convert/actions/workflows/ci.yml/badge.svg)
+![Node](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen)
+![TypeScript](https://img.shields.io/badge/TypeScript-7.1-blue)
+![Next.js](https://img.shields.io/badge/Next.js-16.5-black)
+![pnpm](https://img.shields.io/badge/pnpm-12.31-orange)
 
-這是一個基於 React 和 Next.js 的 EPUB 繁簡轉換工具，支援將 EPUB 文件中的繁體中文轉換為簡體中文，或簡體中文轉換為繁體中文。工具提供了友善的使用者介面，支援拖曳上傳、批次轉換和下載功能。
+## 目錄
 
-## 功能
+- [功能特色](#功能特色)
+- [環境需求](#環境需求)
+- [安裝](#安裝)
+- [使用方式](#使用方式)
+- [專案結構](#專案結構)
+- [設定說明](#設定說明)
+- [腳本命令](#腳本命令)
+- [測試與品質閘門](#測試與品質閘門)
+- [部署](#部署)
+- [設計 Demo](#設計-demo)
+- [貢獻指南](#貢獻指南)
+- [授權條款](#授權條款)
 
-- **繁簡互轉**：支援繁體轉簡體，或簡體轉繁體。
-- **拖曳上傳**：直接將 EPUB 文件拖入上傳區域。
-- **批次轉換**：一次上傳多個 EPUB 文件並批次轉換。
-- **即時進度**：轉換過程中顯示即時進度條與動畫。
-- **靈活下載**：轉換完成後可單獨或批次下載文件。
-- **暫停 / 繼續**：轉換過程中可暫停佇列（目前文件處理完即停），再點擊繼續從中斷處恢復，已轉換的結果不會遺失。
-- **清空全部**：結果區提供「清空全部」按鈕，經二次確認後一次性清空上傳清單與轉換結果，方便快速開始新一批任務。
-- **主題支援**：透過 next-themes 提供淺色 / 深色 / 跟隨系統主題。
-- **本地私密**：轉換在瀏覽器內完成，文件不會離開你的電腦。下載完成的物件 URL 會立即釋放，剪貼簿分享的連結在頁面卸載時統一回收，記憶體佔用始終有界。
-- **上傳校驗**：上傳時即校驗 EPUB 合法性（`.epub` 副檔名 + ZIP `PK\x03\x04` 檔案頭），不合规或非 EPUB 文件會在轉換開始前給出清晰提示並拒絕，而非轉換中途才報錯。
-- **失敗文件重試**：部分文件失敗時，提供「重試失敗文件」操作，僅重新轉換失敗項，已成功的結果不受影響。
-- **編碼容錯**：文字預設按 UTF-8 解碼，對不合规的舊款 EPUB 自動回退 GBK / Big5，避免不相容書籍出現靜默亂碼。
+## 功能特色
 
-## 技術棧
+- **基於 OpenCC 的 5 種轉換模式**：
+  - 繁體轉簡體（`t2s`）：簡體只有一套規範，此方向固定為單一模式。
+  - 簡體轉繁體提供 4 種地區／用語預設：通用（`s2t`）、臺灣（`s2tw`）、香港（`s2hk`）、臺灣習慣用語（`s2twp`）。點選滑塊上的 `⌄` 或已啟用的「簡體轉繁體」標籤即可展開直排選單；選取非通用地區時，標籤內會顯示小徽標。
+- **本機優先、隱私安全**：轉換優先於 Web Worker 執行，失敗時自動降級至主執行緒；書籍內容不會離開裝置。
+- **保留 EPUB 結構**：`mimetype` 固定為首個 `STORED` 條目並保留各條目壓縮設定；轉換 `.html` / `.xhtml` / `.htm` / `.ncx` / `.txt` / `.svg` / `.xml` / `.css` 文字內容、OPF 中繼資料（`dc:title`、`dc:creator`、`dc:subject`、`dc:description`、`dc:publisher`、`dc:contributor`）以及輸出檔名。
+- **編碼容錯**：優先以 UTF-8 解碼，遇到不合規的舊版 EPUB 自動回退 GBK / Big5。
+- **上傳校驗**：同時檢查 `.epub` 副檔名與 ZIP 本機檔頭（`PK\x03\x04`），在轉換前拒絕偽 EPUB；批次上傳中的無效檔案會被略過並提示。
+- **批次與佇列控制**：支援拖曳／多選上傳、即時進度、檔案間暫停／繼續、取消，以及只重試失敗檔案。
+- **彈性輸出**：單檔下載、多選下載或打包 ZIP 全部下載；支援刪除所選、二次確認後清空全部，以及複製轉換結果的分享連結。
+- **液態玻璃介面**：明暗兩套半透明玻璃材質、隨主題切換的網站圖示與 apple-touch-icon、15 組背景漸變、依裝置語言決定安裝名稱的可安裝 PWA manifest、完成提示音，以及無障礙支援（`aria-live` 狀態播報、`role="progressbar"`、鍵盤焦點環、減少動態效果／減少透明度回退）。
 
-- **前端**：React 19、Next.js 16（Pages Router）、TypeScript、Tailwind CSS v4、Framer Motion
-- **工具庫**：JSZip、opencc-js、Zustand
-- **動畫**：Framer Motion、react-lottie-player
-- **程式碼檢查**：oxlint（基於 Rust，不受 typescript-eslint 與 TypeScript 7 不相容的影響）
-- **測試**：Vitest
-- **格式化與 Git 鉤子**：Prettier、Husky、lint-staged
-- **CI**：GitHub Actions（typecheck → lint → test → build）
-- **執行環境**：轉換優先在 Web Worker 中執行，確保大文件不凍結介面
-- **狀態管理**：全域 UI / 文件 / 轉換狀態集中在一個 Zustand store 中（依 `ui` / `files` / `converted` / `conversion` 四個 slice 拆分，位於 `src/store`），元件透過選擇器訂閱，不再層層透傳 props。
+## 環境需求
+
+- **Node.js** `>= 22.12.0`（CI 與 Vercel 以 Node 26 LTS 建置）
+- **pnpm** `12.31.0`（由 `packageManager` 宣告；環境缺少時可啟用 Corepack）
+- 支援 Web Worker、`Backdrop Filter` 與 GBK / Big5 `TextDecoder` 的現代瀏覽器
 
 ## 安裝
 
 ```bash
 pnpm install
-# 或
-npm install
-# 或
-yarn install
 ```
 
 ## 使用方式
 
-1. **啟動開發伺服器**
-
-   ```bash
-   pnpm dev
-   ```
-
-   然後開啟終端機印出的本地地址（預設 http://localhost:3000）。
-
-2. **選擇方向** —— 使用選擇器切換「繁 → 簡」（`t2s`）或「簡 → 繁」；後者點 `⌄` 可選通用（`s2t`）、臺灣（`s2tw`）、香港（`s2hk`）或臺灣習慣用語（`s2twp`）。
-
-3. **新增 EPUB 文件** —— 將 EPUB 文件拖入上傳區域，或點擊選擇。可一次新增多個文件批次轉換。
-
-4. **開始轉換** —— 點擊轉換按鈕，進度條會即時顯示狀態。大體積書籍在背景 Web Worker 中處理，介面始終流暢。
-
-5. **下載** —— 單一文件完成後可單獨下載，或使用「全部下載」一次取得所有結果。
-
-6. **暫停 / 繼續** —— 轉換過程中點擊「暫停」，目前文件處理完即暫停佇列，進度區顯示「已暫停」；點擊「繼續」從中斷處恢復。暫停是中性操作，不會丟棄已轉換的文件。
-
-7. **清空全部** —— 轉換完成後，結果區頭部出現「清空全部」按鈕（轉換中禁用）。點擊後彈出確認框，列出將移除的上傳清單與結果文件數量；確認後一次性清空兩類清單，回到乾淨的初始狀態。
-
-## 設定選項
-
-多數行為由介面控制，但以下幾個位置便於在程式碼中自訂：
-
-- **轉換模式** —— `t2s`（繁 → 簡）與 `s2t` / `s2tw` / `s2hk` / `s2twp`（簡 → 繁的 4 種地區 / 用語）定義在 [`src/utils/opencc.ts`](src/utils/opencc.ts)，目前模式由介面上的 `DirectionSelector` 選擇。
-- **背景漸變方案** —— 編輯 [`src/config/backgroundSchemes.ts`](src/config/backgroundSchemes.ts)。每個條目是一對 `{ light, dark }` 的 Tailwind 漸變類名字串，每次會話隨機選取（存入 `sessionStorage`）。向陣列追加物件即可新增方案。
-- **主題** —— 由 `next-themes` 驅動。`ThemeToggle` 元件可切換淺色 / 深色，並自動偵測系統偏好；手動選擇會存入 `sessionStorage` 的 `theme` 鍵。
-- **轉換引擎** —— 核心純函式 [`convertEpubBuffer(arrayBuffer, direction, onProgress, isCancelled)`](src/utils/zipUtils.ts) 刻意不依賴瀏覽器 `File` / `FileReader` API，因此可在 Web Worker（[`src/workers/convert.worker.ts`](src/workers/convert.worker.ts)）中執行。若 Worker 建立失敗，會自動降級回主執行緒。它直接回傳轉換後的 `ArrayBuffer`，便於零拷貝回傳主執行緒。
-
-## 開發與測試
-
-常用腳本：
-
 ```bash
-pnpm install        # 安裝依賴
-pnpm dev            # 本地開發（Turbopack）
-pnpm build          # 生產構建
-pnpm start          # 啟動生產服務
-pnpm typecheck      # 類型檢查（tsc --noEmit，嚴格模式）
-pnpm lint           # 程式碼檢查（oxlint，快速且相容 TS7）
-pnpm format         # 使用 Prettier 格式化
-pnpm test           # 單元測試（Vitest）
+pnpm dev
 ```
 
-**程式碼檢查**：`pnpm lint` 現在使用 [oxlint](https://oxc.rs)——一個基於 Rust 的 linter，原生解析 TypeScript/TSX，不受 typescript-eslint 與 TypeScript 7 不相容的影響。它透過 lint-staged 作為 pre-commit 鉤子執行，並納入 CI 門禁（typecheck → lint → test → build）。
+開啟終端機印出的本機網址（預設 `http://localhost:3000`）。
 
-**構建環境注意**：若在強制注入 `--use-system-ca` 等 Node 選項的沙箱環境中執行 `pnpm build`，Turbopack 啟動 Worker 時可能報 `ERR_WORKER_INVALID_EXEC_ARGV`。請先剝離該選項（僅保留必要的 shim）再構建；普通本地環境無需此操作。
+1. **選擇方向** ——「繁體轉簡體」（`t2s`）或「簡體轉繁體」；後者點選 `⌄` 或滑塊主體，選擇通用／臺灣／香港／習慣用語。
+2. **新增 EPUB 檔案** —— 拖入上傳區或點選選擇，可一次新增多個檔案。
+3. **開始轉換** —— 進度即時更新；可暫停／繼續佇列、取消，或對失敗檔案單獨重試。
+4. **下載** —— 單檔下載、下載所選，或打包 ZIP 全部下載。
 
-**Vercel 部署**：需在 Vercel 專案 **Settings → Environment Variables** 新增環境變數 `ENABLE_EXPERIMENTAL_COREPACK=1`（作用域選 **Production and Preview**）。這樣 Vercel 會讀取 `package.json` 的 `packageManager: pnpm@11.15.0`，用 pnpm@11 構建，與提交的 lockfile 及 Next.js 的 TypeScript 7 補丁完全對齊。若不開啟，Vercel 預設用 pnpm@9，會因 lockfile / 類型檢測不符而構建失敗。另需確保 `pnpm-workspace.yaml` 含 `packages` 欄位。
+生產模式建置（伺服器輸出）：
+
+```bash
+pnpm build
+pnpm start
+```
+
+## 專案結構
+
+```text
+src/
+  pages/                 # Pages Router：_app、_document、index
+  components/
+    DirectionSelector/   # 兩段玻璃滑塊 + 下拉地區選單
+    UploadSection/       # 拖曳區、檔案清單、操作按鈕、進度
+    ConvertedSection/    # 結果清單、多選、下載、清空確認
+    Home/                # 頁首、版面容器、轉換生命週期副作用
+    FaviconThemeSync/    # 主題切換時重建圖示 link
+    PwaLanguageSync/     # 依裝置語言改寫 PWA manifest 與 iOS 標題
+  store/
+    useAppStore.ts       # 單一 Zustand store，由 4 個 slice 組成
+    slices/              # ui / files / converted / conversion
+  workers/convert.worker.ts  # 背景 EPUB 轉換 Worker
+  utils/
+    opencc.ts            # 模式 → OpenCC 預設映射與轉換器快取
+    zipUtils.ts          # 純函式 convertEpubBuffer / convertEpub / buildConvertedZip
+    favicon.ts           # 圖示兩套設計與主題同步
+    basePath.ts          # 相容 GitHub Pages basePath 的相對路徑工具
+    errorReporter.ts     # 選用錯誤回報
+  config/backgroundSchemes.ts  # 15 組明暗漸變方案
+  styles/globals.css     # 液態玻璃令牌與字體堆疊
+  types/index.ts         # 共用型別（ConversionDirection、Worker 訊息）
+patches/next@16.5.3.patch # Next 16 / TypeScript 7 相容補丁
+design/                  # 互動式 UI 對比 Demo（獨立 HTML）
+e2e/convert.spec.ts      # Playwright 端對端轉換測試
+.github/workflows/       # CI 與 GitHub Pages 部署
+```
+
+## 設定說明
+
+多數行為由介面控制，以下為程式或環境變數層級的選項：
+
+| 選項 | 位置 | 作用 |
+|---|---|---|
+| `NEXT_PUBLIC_BASE_PATH` | 環境變數 | GitHub Pages 子路徑（如 `/epub-zh-convert`），由 `actions/configure-pages` 注入；與 `NEXT_EXPORT=1` 一同讓 `next.config.mjs` 切換為靜態匯出。 |
+| `NEXT_EXPORT` | 環境變數 | 設為 `1` 強制 `output: "export"` 與 `images.unoptimized`。 |
+| `NEXT_PUBLIC_ERROR_REPORTING_ENDPOINT` | 環境變數 | 選用的 JSON POST 錯誤回報端點（未捕獲例外／Worker 崩潰）；未設定時退化為 `console.error`。 |
+| `ENABLE_EXPERIMENTAL_COREPACK=1` | Vercel 環境變數 | 讓 Vercel 依 `packageManager: pnpm@12.31.0` 使用 pnpm 12，而非預設 pnpm 9。 |
+| `FAVICON_SET` | `src/utils/favicon.ts` | `"a"`（預設，雙頁）或 `"c"`（雙玻璃頁），各有明暗兩版。 |
+| 背景方案 | `src/config/backgroundSchemes.ts` | 15 組明暗漸變，每次工作階段隨機選取。 |
+| 字體堆疊 | `src/styles/globals.css` 的 `@theme` | 拉丁優先（`SF Pro Display` → `PingFang SC` → `Microsoft YaHei UI`），並啟用 `tabular-nums`。 |
+
+**TypeScript 7 相容**：Next 16.5.3 尚未原生支援 TS 7，因此透過 `pnpm-workspace.yaml` 的 `patchedDependencies` 註冊 `patches/next@16.5.3.patch`。Dependabot 已忽略 `next`；升級 Next 需以 `pnpm patch` 重新產生補丁。建置時出現 `Skipping validation of types` 即補丁生效，型別安全由 `pnpm typecheck` 單獨把關。
+
+## 腳本命令
+
+| 命令 | 說明 |
+|---|---|
+| `pnpm dev` | Turbopack 開發伺服器 |
+| `pnpm build` | 生產建置（依環境變數決定伺服器或靜態匯出） |
+| `pnpm start` | 啟動生產服務 |
+| `pnpm typecheck` | `tsc --noEmit`（嚴格模式 + `noUnusedLocals`） |
+| `pnpm lint` | `oxlint`（基於 Rust，相容 TS 7） |
+| `pnpm test` | 單元測試（Vitest） |
+| `pnpm test:e2e` | 端對端測試（Playwright） |
+| `pnpm format` | Prettier 格式化整個儲存庫 |
+
+## 測試與品質閘門
+
+提交前在本機執行完整閘門：
+
+```bash
+pnpm next typegen && pnpm typecheck && pnpm lint && pnpm test && pnpm build
+NEXT_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/epub-zh-convert NODE_OPTIONS="" pnpm build
+pnpm typecheck && pnpm test:e2e
+```
+
+- `pnpm next typegen` 產生乾淨 checkout 中 `typecheck` 所需的 `.next/types/routes.d.ts`。
+- `NODE_OPTIONS=""` 避免代理注入的 `--use-system-ca` 導致 Turbopack worker 啟動失敗。
+- 靜態匯出後再跑一次 `typecheck`，確保匯出的 `out/_next/static/media/*.d.ts` 不影響型別（`out` 已於 `tsconfig.json` 排除）。
+- pre-commit 鉤子：`husky` → `lint-staged` 對暫存檔案執行 `oxlint --fix` 與 `prettier --write`。
+- CI（`ci.yml`，Node 26 + pnpm 12）：typegen → typecheck → lint → test → build → Playwright Chromium 安裝 → E2E。
+
+## 部署
+
+- **Vercel**：於 Settings → Environment Variables 新增 `ENABLE_EXPERIMENTAL_COREPACK=1`（Production 與 Preview），使其依 `packageManager` 使用 pnpm 12；`vercel.json` 刻意維持 `{}`。`engines.node: ">=22.12.0"` 對應 Vercel 最新的 26.x 建置執行環境。
+- **GitHub Pages**：`.github/workflows/deploy-pages.yml` 透過 `actions/configure-pages` 注入 `NEXT_PUBLIC_BASE_PATH`，以 `NEXT_EXPORT=1` 建置並部署 `out/`。需在儲存庫 **Settings → Pages → Source: GitHub Actions** 手動啟用一次。由於 Turbopack 不會在手寫 `<link>`／`fetch` 中內嵌 `NEXT_PUBLIC_*`，靜態資源路徑統一由 `withBasePath()` 轉為相對路徑。
+
+## 設計 Demo
+
+`design/` 底下兩份獨立 HTML 記錄 UI 設計決策，執行期不會載入：
+
+- `direction-selector-demo.html` —— 方向選擇器與地區選單方案對比
+- `typography-demo.html` —— 字體堆疊與排版層級對比
 
 ## 貢獻指南
 
-歡迎提交 Issue 或 Pull Request！請確保程式碼風格一致，並附上詳細的改動說明。
+1. Fork 儲存庫並建立功能分支（`git checkout -b feat/your-feature`）。
+2. 執行上述完整品質閘門。
+3. 使用英文 [Conventional Commits](https://www.conventionalcommits.org/) 撰寫提交訊息（如 `feat: add regional conversion presets`）。
+4. 推送至你的 Fork 並發起 Pull Request。
 
-## 授權
+## 授權條款
 
-本專案採用 MIT 授權條款，詳情請參閱 [LICENSE](LICENSE) 文件。
-
-## 聯絡
-
-- 信箱：byte7956@gmail.com
-- GitHub：xlongDev
+儲存庫目前尚未附帶 `LICENSE` 檔案；公開再分發前請補充授權條款。
